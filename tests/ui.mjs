@@ -120,6 +120,48 @@ try {
       "Document imported. Save to add it to the library.",
   );
   await ready();
+  const filterDocument = {
+    version: 1,
+    title: "Equipment filter regression",
+    events: [
+      { id: "literal-all", title: "Inspect named equipment", resource: "all", date: "2026-10-15", duration: 1, repeat: "once", count: 1, note: "Check alignment" },
+      { id: "other", title: "Inspect other equipment", resource: "Press", date: "2026-10-15", duration: 1, repeat: "once", count: 1, note: "Check alignment" },
+    ],
+  };
+  await page.setInputFiles("#import", {
+    name: "equipment-filter.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(filterDocument)),
+  });
+  await page.waitForFunction(
+    () => document.getElementById("document-title").textContent === "Equipment filter regression",
+  );
+  await ready();
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1050 });
+    await page.selectOption("#tool-equipment", "all");
+    assert.equal(await page.locator("tbody tr").count(), 1);
+    assert.equal(await page.locator(".event").count(), 1);
+    assert.match(await page.locator("tbody").textContent(), /Inspect named equipment/);
+    await page.locator("#tool-equipment").focus();
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator("tbody tr").count(), 2);
+    assert.equal(await page.locator(".event").count(), 2);
+  }
+  await page.selectOption("#tool-equipment", "all");
+  await page.getByRole("button", { name: "Edit Inspect named equipment", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await page.fill("#field-note", "Alignment checked");
+  await apply();
+  assert.equal(await page.locator("tbody tr").count(), 1);
+  assert.equal((await exported()).events[0].note, "Alignment checked");
+  await page.click("#undo");
+  await ready();
+  assert.equal(await page.locator("tbody tr").count(), 1);
+  assert.deepEqual(await exported(), filterDocument);
+  await page.selectOption("#tool-equipment", "");
+  assert.equal(await page.locator("tbody tr").count(), 2);
   await page.click("#settings");
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#editor").evaluate((x) => x.open), false);

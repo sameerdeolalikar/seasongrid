@@ -41,7 +41,7 @@ Browser tests use Node.js 20+ and pinned Playwright. They create synthetic saved
 
 ## Scope and limits
 
-Dates are calendar days, not instants: no time-of-day, timezone or DST scheduling is implemented. Ends are exclusive; adjacent bookings do not conflict. Editing one rendered occurrence edits the entire series. Individual exceptions, monthly rules, drag scheduling, reminders and external calendar integration are not available. Maximum 150 schedules and 52 occurrences each. Equipment names use case-insensitive matching for conflict checks.
+Dates are calendar days, not instants: no time-of-day, timezone or DST scheduling is implemented. Ends are exclusive; adjacent bookings do not conflict. Editing one rendered occurrence edits the entire series. Individual exceptions, monthly rules, drag scheduling, reminders and external calendar integration are not available. Maximum 150 schedules and 52 occurrences each. Equipment names use case-insensitive matching for conflict checks. The equipment filter matches exact names, including equipment literally named `all`; “All equipment” clears the filter.
 
 Documents have at most 150 entries; the library supports 100 documents. Request/import size is bounded to 256 KB. Undo/redo is per-tab memory, not durable history. Export drafts before closing; there is no automatic crash recovery yet. Optimistic revisions reject stale saves, but merging conflicts is future work.
 

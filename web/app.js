@@ -12,7 +12,7 @@ let doc = null,
   redo = [],
   selected = new Set(),
   query = "",
-  filter = "all",
+  filter = "",
   pageNumber = 0,
   zoom = 1,
   month = "2026-10",
@@ -113,11 +113,11 @@ function refreshFacets() {
     KIND === "collectionatlas"
       ? doc.folders
       : [...new Set(doc.events.map((e) => e.resource))].sort();
-  if (filter !== "all" && !values.includes(filter)) filter = "all";
+  if (filter !== "" && !values.includes(filter)) filter = "";
   control.replaceChildren(
     new Option(
       KIND === "collectionatlas" ? "All collections" : "All equipment",
-      "all",
+      "",
     ),
   );
   values.forEach((value) => control.add(new Option(value, value)));
@@ -266,7 +266,7 @@ async function load(document, key = null, rev = 0) {
   redo = [];
   selected.clear();
   query = "";
-  filter = "all";
+  filter = "";
   pageNumber = 0;
   zoom = 1;
   setupTools();
@@ -424,7 +424,7 @@ function domainTools(tools) {
     selectField(
       "Equipment",
       [
-        ["all", "All equipment"],
+        ["", "All equipment"],
         ...[...new Set(doc.events.map((e) => e.resource))]
           .sort()
           .map((v) => [v, v]),
@@ -461,7 +461,7 @@ function renderWorkspace() {
     offset = (first.getUTCDay() + 6) % 7;
   const filtered = analysis.occurrences.filter(
     (e) =>
-      (filter === "all" || e.resource === filter) &&
+      (filter === "" || e.resource === filter) &&
       [e.title, e.resource, e.note].join(" ").toLowerCase().includes(query),
   );
   const conflicts = new Set(
@@ -516,7 +516,7 @@ function renderWorkspace() {
   const body = node("tbody");
   for (const e of doc.events.filter(
     (e) =>
-      (filter === "all" || e.resource === filter) &&
+      (filter === "" || e.resource === filter) &&
       [e.title, e.resource, e.note].join(" ").toLowerCase().includes(query),
   )) {
     const row = node("tr");
