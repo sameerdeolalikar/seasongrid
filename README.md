@@ -45,7 +45,7 @@ Dates are calendar days, not instants: no time-of-day, timezone or DST schedulin
 
 Documents have at most 150 entries; the library supports 100 documents. Request/import size is bounded to 256 KB. Undo/redo is per-tab memory, not durable history. Export drafts before closing; there is no automatic crash recovery yet. Optimistic revisions reject stale saves, but merging conflicts is future work.
 
-Event notes must be text of at most 1000 characters. Omitted, null or empty notes become “—”; other non-text values are rejected without changing the saved document.
+Event notes must be text of at most 1000 characters. Omitted, null, empty or whitespace-only notes become “—”; the length limit still applies to whitespace-only text. Other non-text values are rejected without changing the saved document.
 
 ## Planned development
 

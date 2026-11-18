@@ -49,15 +49,34 @@ class Tests(unittest.TestCase):
         self.assertEqual(validate(d)["events"][0]["count"],1)
 
     def test_optional_note_normalization(self):
-        for value in [None, "", "  Check alignment  "]:
+        for value in [None, "", " \t\n ", " " * 1000, "  Check alignment  "]:
             with self.subTest(value=value):
                 d = self.fresh()
                 d["events"][0]["note"] = value
-                expected = "Check alignment" if value else "—"
+                expected = "Check alignment" if value and value.strip() else "—"
                 self.assertEqual(validate(d)["events"][0]["note"], expected)
         d = self.fresh()
         d["events"][0].pop("note", None)
         self.assertEqual(validate(d)["events"][0]["note"], "—")
+
+    def test_blank_notes_save_and_length_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "library.sqlite3")
+            d = self.fresh()
+            d["events"][0]["note"] = " \t\n "
+            first = store.save({"revision": 0, "document": d})
+            self.assertEqual(first["document"]["events"][0]["note"], "—")
+            self.assertEqual(Store(store.path).get(first["id"]), first)
+            invalid = copy.deepcopy(first)
+            invalid["document"]["events"][0]["note"] = " " * 1001
+            with self.assertRaisesRegex(ValueError, "Note"):
+                store.save(invalid)
+            self.assertEqual(store.get(first["id"]), first)
+            retry = copy.deepcopy(first)
+            retry["document"]["events"][0]["note"] = "Check alignment"
+            saved = store.save(retry)
+            self.assertEqual(saved["revision"], 2)
+            self.assertEqual(Store(store.path).get(first["id"]), saved)
 
     def test_non_text_note_rejection_preserves_saved_document(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -80,6 +80,14 @@ try {
       "Saved document opened.",
   );
   assert.deepEqual(await exported(), expected);
+  await page.getByRole("button", { name: "Edit Inspect air filters", exact: true }).click();
+  await page.fill("#field-note", " \n\t ");
+  await apply();
+  const blankNoteDocument = await exported();
+  assert.equal(blankNoteDocument.events.find((event) => event.title === "Inspect air filters").note, "—");
+  await page.click("#undo");
+  await ready();
+  assert.deepEqual(await exported(), expected);
   const stale = await page.evaluate(async (key) => {
     const r = await (await fetch("/api/documents/" + key)).json();
     return (
