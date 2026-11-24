@@ -32,6 +32,24 @@ class Tests(unittest.TestCase):
             store=Store(Path(tmp)/"library.sqlite3");first=store.save({"revision":0,"document":self.fresh()})
             with self.assertRaises(ValueError):store.save({**first,"document":{"version":2}})
             self.assertEqual(store.get(first["id"]),first)
+    def test_empty_document_id_preserves_library_and_allows_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "library.sqlite3")
+            first = store.save({"revision": 0, "document": self.fresh()})
+            before = store.list()
+            with self.assertRaisesRegex(ValueError, "Invalid document ID"):
+                store.save({"id": "", "revision": 0, "document": self.fresh()})
+            self.assertEqual(store.list(), before)
+            self.assertEqual(store.get(first["id"]), first)
+            retry = copy.deepcopy(first)
+            retry["document"]["title"] = "Updated maintenance schedule"
+            saved = store.save(retry)
+            self.assertEqual(saved["id"], first["id"])
+            self.assertEqual(saved["revision"], 2)
+            self.assertEqual(Store(store.path).get(first["id"]), saved)
+            created = store.save({"id": None, "revision": 0, "document": self.fresh()})
+            self.assertNotEqual(created["id"], first["id"])
+            self.assertEqual(len(store.list()), 2)
     def test_leap_day_and_invalid_date(self):
         d=self.fresh();d["events"][0]["date"]="2024-02-29";validate(d)
         for value in ["2023-02-29","2026-13-01","20260101","1999-12-31"]:
