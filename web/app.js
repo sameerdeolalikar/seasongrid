@@ -526,10 +526,9 @@ function renderWorkspace() {
     const actions = node("td"),
       edit = button("Edit", () => editEntry(e));
     edit.setAttribute("aria-label", "Edit " + e.title);
-    actions.append(
-      edit,
-      button("Remove", () => removeEntry(e.id)),
-    );
+    const remove = button("Remove", () => removeEntry(e.id));
+    remove.setAttribute("aria-label", "Remove " + e.title);
+    actions.append(edit, remove);
     row.append(actions);
     body.append(row);
   }

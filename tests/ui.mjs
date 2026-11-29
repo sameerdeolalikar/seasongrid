@@ -170,6 +170,22 @@ try {
   assert.deepEqual(await exported(), filterDocument);
   await page.selectOption("#tool-equipment", "");
   assert.equal(await page.locator("tbody tr").count(), 2);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1050 });
+    const remove = page.getByRole("button", { name: "Remove Inspect other equipment", exact: true });
+    await remove.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.querySelectorAll("tbody tr").length === 1);
+    await ready();
+    assert.deepEqual((await exported()).events, [filterDocument.events[0]]);
+    await page.click("#undo");
+    await ready();
+    assert.deepEqual(await exported(), filterDocument);
+    await page.getByRole("button", { name: "Edit Inspect other equipment", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await page.inputValue("#field-title"), "Inspect other equipment");
+    await page.keyboard.press("Escape");
+  }
   await page.click("#settings");
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#editor").evaluate((x) => x.open), false);
