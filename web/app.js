@@ -533,6 +533,15 @@ function renderWorkspace() {
     body.append(row);
   }
   table.append(body);
+  if (!body.children.length) {
+    list.append(node(
+      "p",
+      doc.events.length
+        ? "No schedules match your search and equipment filter. Clear the search or choose All equipment to see more schedules."
+        : "No schedules yet. Use Add to create your first schedule.",
+      "muted",
+    ));
+  }
   const wrap = node("div", undefined, "scroll");
   wrap.append(table);
   list.append(wrap);

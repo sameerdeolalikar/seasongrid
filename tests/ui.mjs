@@ -147,6 +147,22 @@ try {
   await ready();
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1050 });
+    await page.fill("#search", "No matching schedule");
+    assert.equal(await page.locator("tbody tr").count(), 0);
+    await page.getByText("No schedules match your search and equipment filter.", { exact: false }).waitFor();
+    if (process.env.UI_SCREENSHOTS) {
+      await mkdir(process.env.UI_SCREENSHOTS, { recursive: true });
+      await page.locator("#workspace > section").last().screenshot({ path: `${process.env.UI_SCREENSHOTS}/filtered-${width}.png` });
+    }
+    assert.deepEqual(await exported(), filterDocument);
+    await page.locator("#search").focus();
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.press("Backspace");
+    assert.equal(await page.locator("tbody tr").count(), 2);
+    assert.equal(await page.getByText("No schedules match your search and equipment filter.", { exact: false }).count(), 0);
+  }
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1050 });
     await page.selectOption("#tool-equipment", "all");
     assert.equal(await page.locator("tbody tr").count(), 1);
     assert.equal(await page.locator(".event").count(), 1);
@@ -197,6 +213,25 @@ try {
     ),
     "No page-level overflow at narrow width",
   );
+  const emptyDocument = { version: 1, title: "Empty schedule", events: [] };
+  await page.setInputFiles("#import", {
+    name: "empty.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(emptyDocument)),
+  });
+  await page.waitForFunction(() => document.getElementById("document-title").textContent === "Empty schedule");
+  await ready();
+  await page.getByText("No schedules yet. Use Add to create your first schedule.", { exact: true }).waitFor();
+  assert.deepEqual(await exported(), emptyDocument);
+  await page.locator("#add").focus();
+  await page.keyboard.press("Enter");
+  await apply();
+  assert.equal(await page.locator("tbody tr").count(), 1);
+  assert.equal(await page.getByText("No schedules yet.", { exact: false }).count(), 0);
+  await page.click("#undo");
+  await ready();
+  await page.getByText("No schedules yet.", { exact: false }).waitFor();
+  assert.deepEqual(await exported(), emptyDocument);
   if (process.env.UI_SCREENSHOTS) {
     await mkdir(process.env.UI_SCREENSHOTS, { recursive: true });
     await page.screenshot({

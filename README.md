@@ -8,6 +8,8 @@ This is a new local application prototype with original synthetic examples and n
 
 Monthly 42-cell calendar; date-only single/weekly schedules; multi-day spans; explicit occurrence counts; same-equipment overlap notices; search/equipment filters; series editing; undo/redo; JSON interchange and SQLite persistence.
 
+An empty schedule list explains whether there are no schedules yet or the current search and equipment filter hide them, with guidance for adding or revealing schedules.
+
 ## Run
 
 Python 3.11+ is required; there are no Python runtime dependencies.
