@@ -49,6 +49,8 @@ Documents have at most 150 entries; the library supports 100 documents. Request/
 
 Save requests create a new document when the document ID is omitted or null and the revision is zero. An empty-string ID is rejected without changing the library.
 
+Importing a document or loading the sample clears the library selection because the new draft is unsaved. A rejected import preserves the current document and library selection; saved documents remain available to reopen.
+
 Event notes must be text of at most 1000 characters. Omitted, null, empty or whitespace-only notes become “—”; the length limit still applies to whitespace-only text. Other non-text values are rejected without changing the saved document.
 
 ## Planned development

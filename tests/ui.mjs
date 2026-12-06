@@ -121,6 +121,7 @@ try {
   await page.locator("#error:not([hidden])").waitFor();
   await ready();
   assert.deepEqual(await exported(), expected);
+  assert.equal(await page.inputValue("#library"), key);
   await page.setInputFiles("#import", "examples/sample.json");
   await page.waitForFunction(
     () =>
@@ -128,6 +129,23 @@ try {
       "Document imported. Save to add it to the library.",
   );
   await ready();
+  assert.equal(await page.inputValue("#library"), "");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1050 });
+    await page.selectOption("#library", key);
+    await page.locator("#open").focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.getElementById("status").textContent === "Saved document opened.");
+    await ready();
+    assert.equal(await page.inputValue("#library"), key);
+    assert.deepEqual(await exported(), expected);
+    await page.locator("#new").focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => document.getElementById("status").textContent === "Fictional sample ready.");
+    await ready();
+    assert.equal(await page.inputValue("#library"), "");
+    assert.equal(await page.locator("#library option:checked").textContent(), "Select a document");
+  }
   const filterDocument = {
     version: 1,
     title: "Equipment filter regression",
