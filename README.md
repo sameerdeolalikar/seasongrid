@@ -53,6 +53,8 @@ Importing a document or loading the sample clears the library selection because 
 
 Event notes must be text of at most 1000 characters. Omitted, null, empty or whitespace-only notes become “—”; the length limit still applies to whitespace-only text. Other non-text values are rejected without changing the saved document.
 
+Titles, equipment names and notes accept Unicode text, including emoji. Imports containing unpaired Unicode surrogates in these fields are rejected during validation without changing the saved document.
+
 ## Planned development
 
 [ROADMAP.md](ROADMAP.md) specifies approximately **74–110 hours** of proposed work with acceptance criteria. [QUALITY-PLAN.md](QUALITY-PLAN.md) describes representative review dimensions and transition cases. Estimates are future engineering effort, not completed hours or promised paid work. [CONTRIBUTING.md](CONTRIBUTING.md) explains contribution conventions.

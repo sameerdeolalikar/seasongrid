@@ -77,6 +77,34 @@ class Tests(unittest.TestCase):
         d["events"][0].pop("note", None)
         self.assertEqual(validate(d)["events"][0]["note"], "—")
 
+    def test_invalid_unicode_preserves_saved_document_and_allows_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "library.sqlite3")
+            first = store.save({"revision": 0, "document": self.fresh()})
+            before = store.list()
+            for field in ["title", "event_title", "resource", "note"]:
+                for surrogate in ["\ud800", "\udfff"]:
+                    with self.subTest(field=field, surrogate=repr(surrogate)):
+                        invalid = copy.deepcopy(first)
+                        document = invalid["document"]
+                        target = document if field == "title" else document["events"][0]
+                        key = "title" if field == "event_title" else field
+                        target[key] = "Broken " + surrogate + " text"
+                        imported = json.loads(json.dumps(invalid))
+                        with self.assertRaisesRegex(ValueError, "valid Unicode text"):
+                            validate(imported["document"])
+                        with self.assertRaisesRegex(ValueError, "valid Unicode text"):
+                            store.save(imported)
+                        self.assertEqual(store.list(), before)
+                        self.assertEqual(store.get(first["id"]), first)
+            retry = copy.deepcopy(first)
+            retry["document"]["title"] = "Workshop 🔧 – vård"
+            retry["document"]["events"][0]["note"] = "Check alignment 🔍"
+            saved = store.save(json.loads(json.dumps(retry)))
+            self.assertEqual(saved["revision"], 2)
+            self.assertEqual(saved["document"], retry["document"])
+            self.assertEqual(Store(store.path).get(first["id"]), saved)
+
     def test_blank_notes_save_and_length_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = Store(Path(tmp) / "library.sqlite3")
